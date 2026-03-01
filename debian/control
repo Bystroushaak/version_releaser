@@ -1,0 +1,13 @@
+Source: version-releaser
+Section: python
+Priority: extra
+Maintainer: Bystroushaak <bystrousak@kitakitsune.org>
+Build-Depends: debhelper (>= 9), python3, dh-virtualenv (>= 0.8), dh-python
+X-Python3-Version: >= 3.8
+Standards-Version: 3.9.5
+
+Package: version-releaser
+Architecture: all
+Pre-Depends: dpkg (>= 1.16.1), python, ${misc:Pre-Depends}
+Depends: ${python3:Depends}
+Description: Update various release files via simple TUI interface.

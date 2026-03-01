@@ -1,0 +1,28 @@
+[project]
+name = "version-releaser"
+description = "Update various release files via simple TUI interface."
+authors = [
+  {name = "Bystroushaak", email = "bystrousak@kitakitsune.org"},
+]
+
+license = "MIT"
+license-files = ["LICENSE.txt"]
+
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "textual-dev>=1.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]
+
+#[project.scripts]
+#pip_repo = "version-releaser.main:main"
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
