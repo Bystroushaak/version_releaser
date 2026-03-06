@@ -1,0 +1,47 @@
+import toml
+import locale
+from pathlib import Path
+from datetime import datetime as dt
+
+
+def update_pyproject_toml(path: Path, version: str):
+    toml_data = toml.load(path.open("r"))
+    toml_data["project"]["version"] = version
+    toml.dump(toml_data, path.open("wt"))
+
+
+def update_debian_changelog(path: Path, version: str, new_changelog_record: str):
+    previous_records = path.read_text()
+
+    username, email = _find_last_username_and_email(previous_records)
+    package_name = _find_package_name(previous_records)
+
+    locale.setlocale(locale.LC_TIME, "C")
+    date_str = dt.now().astimezone().strftime("%a, %d %b %Y %H:%M:%S %z")
+
+    new_record = f"""{package_name} ({version}) stable; urgency=medium
+
+{new_changelog_record.strip()}
+
+ -- {username} <{email}>  {date_str}
+
+"""
+
+    path.write_text(new_record + previous_records)
+
+
+def _find_last_username_and_email(changelog: str) -> tuple[str, str]:
+    signatures = [x for x in changelog.splitlines() if x.lstrip().startswith("--")]
+    last_email_line = signatures[0]
+
+    username_email = last_email_line.split(">", 1)[0]
+    username, email = username_email.split("<", 1)
+
+    username = username.replace("--", "").strip()
+
+    return username, email
+
+
+def _find_package_name(changelog: str) -> str:
+    signatures = [x for x in changelog.splitlines() if "(" in x]
+    return signatures[0].split("(", 1)[0].strip()
