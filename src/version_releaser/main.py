@@ -3,6 +3,7 @@ from pathlib import Path
 
 
 from version_releaser.tui import VersionReleaser
+from version_releaser.api import update_project_files
 
 
 def main():
@@ -10,7 +11,7 @@ def main():
     app.run()
 
     if app.version and app.changelog:
-        pass
+        update_project_files(Path.cwd(), app.version, app.changelog)
 
 
 if __name__ == "__main__":

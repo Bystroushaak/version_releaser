@@ -1,7 +1,18 @@
 import toml
 import locale
+from typing import Iterator
 from pathlib import Path
 from datetime import datetime as dt
+
+
+def update_project_files(root_dir: Path, version: str, new_changelog: str):
+    for path in _collect_project_files(root_dir):
+        if path.name == "changelog":
+            update_debian_changelog(path, version, new_changelog)
+            print(f"Updated `{path}` with new {version} + new changelog record.")
+        elif path.name == "pyproject.toml":
+            update_pyproject_toml(path, version)
+            print(f"Updated `{path}` to {version}.")
 
 
 def update_pyproject_toml(path: Path, version: str):
