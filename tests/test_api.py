@@ -5,6 +5,7 @@ from pytest import fixture
 from freezegun import freeze_time
 
 from version_releaser.api import _find_package_name
+from version_releaser.api import _collect_project_files
 from version_releaser.api import _find_last_username_and_email
 from version_releaser.api import update_pyproject_toml
 from version_releaser.api import update_debian_changelog
@@ -35,23 +36,32 @@ def changelog_path():
 
 
 def test_update_pyproject_toml(pyproject_toml_path):
-    assert pyproject_toml_path.read_text().strip() == """
+    assert (
+        pyproject_toml_path.read_text().strip()
+        == """
 [project]
 name = "version-releaser"
 version = "1"
 """.strip()
+    )
 
     update_pyproject_toml(pyproject_toml_path, "2")
 
-    assert pyproject_toml_path.read_text().strip() == """
+    assert (
+        pyproject_toml_path.read_text().strip()
+        == """
 [project]
 name = "version-releaser"
 version = "2"
 """.strip()
+    )
 
 
 def test__find_last_username_and_email(changelog_path):
-    assert _find_last_username_and_email(changelog_path.read_text()) == ("Bystroushaak", "bystrousak@kitakitsune.org")
+    assert _find_last_username_and_email(changelog_path.read_text()) == (
+        "Bystroushaak",
+        "bystrousak@kitakitsune.org",
+    )
 
 
 def test__find_package_name(changelog_path):
@@ -59,18 +69,23 @@ def test__find_package_name(changelog_path):
 
 
 def test_update_deb_changelog(changelog_path):
-    assert changelog_path.read_text().strip() == """
+    assert (
+        changelog_path.read_text().strip()
+        == """
 version-releaser (0.0.1) stable; urgency=medium
 
   * Created.
 
  -- Bystroushaak <bystrousak@kitakitsune.org>  Sun, 01 Mar 2026 21:37:00 +0100
 """.strip()
+    )
 
     with freeze_time("2026-03-06"):
         update_debian_changelog(changelog_path, "1.0.0", "Whatever")
 
-    assert changelog_path.read_text().strip() == """
+    assert (
+        changelog_path.read_text().strip()
+        == """
 version-releaser (1.0.0) stable; urgency=medium
 
 Whatever
@@ -83,3 +98,13 @@ version-releaser (0.0.1) stable; urgency=medium
 
  -- Bystroushaak <bystrousak@kitakitsune.org>  Sun, 01 Mar 2026 21:37:00 +0100
 """.strip()
+    )
+
+
+def test__collect_project_files():
+    dir = current_dir / "data/project_files_search/"
+
+    assert sorted(_collect_project_files(dir)) == [
+        Path(dir / "debian/changelog"),
+        Path(dir / "pyproject.toml"),
+    ]
