@@ -45,3 +45,18 @@ def _find_last_username_and_email(changelog: str) -> tuple[str, str]:
 def _find_package_name(changelog: str) -> str:
     signatures = [x for x in changelog.splitlines() if "(" in x]
     return signatures[0].split("(", 1)[0].strip()
+
+
+def _collect_project_files(root_dir: Path) -> Iterator[Path]:
+    for path in root_dir.rglob("*"):
+        if not path.is_file():
+            continue
+
+        if "tests/" in str(path):
+            continue
+
+        if path.name == "changelog" and path.parent.name == "debian":
+            yield path
+
+        elif path.name == "pyproject.toml":
+            yield path
