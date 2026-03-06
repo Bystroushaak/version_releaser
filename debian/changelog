@@ -1,3 +1,10 @@
+version-releaser (0.2.0) stable; urgency=medium
+
+  * First probably working version.
+  * Releasing itself.
+
+ -- Bystroushaak <bystrousak@kitakitsune.org>  Sat, 07 Mar 2026 00:15:12 +0100
+
 version-releaser (0.0.1) stable; urgency=medium
 
   * Created.
