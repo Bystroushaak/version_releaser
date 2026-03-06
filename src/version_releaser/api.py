@@ -27,12 +27,14 @@ def update_debian_changelog(path: Path, version: str, new_changelog_record: str)
     username, email = _find_last_username_and_email(previous_records)
     package_name = _find_package_name(previous_records)
 
+    new_changelog_record = _reprocess_the_records_to_debian_format(new_changelog_record)
+
     locale.setlocale(locale.LC_TIME, "C")
     date_str = dt.now().astimezone().strftime("%a, %d %b %Y %H:%M:%S %z")
 
     new_record = f"""{package_name} ({version}) stable; urgency=medium
 
-{new_changelog_record.strip()}
+{new_changelog_record}
 
  -- {username} <{email}>  {date_str}
 
@@ -58,12 +60,19 @@ def _find_package_name(changelog: str) -> str:
     return signatures[0].split("(", 1)[0].strip()
 
 
-def _collect_project_files(root_dir: Path) -> Iterator[Path]:
+def _reprocess_the_records_to_debian_format(new_changelog: str) -> str:
+    lines = new_changelog.strip().splitlines()
+    lines = [x if x.strip().startswith("*") else f"  * {x}" for x in lines]
+
+    return "\n".join(lines)
+
+
+def _collect_project_files(root_dir: Path, skip_tests: bool = True) -> Iterator[Path]:
     for path in root_dir.rglob("*"):
         if not path.is_file():
             continue
 
-        if "tests/" in str(path):
+        if skip_tests and "tests/" in str(path):
             continue
 
         if path.name == "changelog" and path.parent.name == "debian":

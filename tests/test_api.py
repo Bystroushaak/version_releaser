@@ -81,14 +81,16 @@ version-releaser (0.0.1) stable; urgency=medium
     )
 
     with freeze_time("2026-03-06"):
-        update_debian_changelog(changelog_path, "1.0.0", "Whatever")
+        update_debian_changelog(changelog_path, "1.0.0", "Whatever\nAnything\n  * Something")
 
     assert (
         changelog_path.read_text().strip()
         == """
 version-releaser (1.0.0) stable; urgency=medium
 
-Whatever
+  * Whatever
+  * Anything
+  * Something
 
  -- Bystroushaak <bystrousak@kitakitsune.org>  Fri, 06 Mar 2026 00:00:00 +0100
 
@@ -104,7 +106,7 @@ version-releaser (0.0.1) stable; urgency=medium
 def test__collect_project_files():
     dir = current_dir / "data/project_files_search/"
 
-    assert sorted(_collect_project_files(dir)) == [
+    assert sorted(_collect_project_files(dir, skip_tests=False)) == [
         Path(dir / "debian/changelog"),
         Path(dir / "pyproject.toml"),
     ]
