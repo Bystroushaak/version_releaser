@@ -4,6 +4,7 @@ from pathlib import Path
 from pytest import fixture
 from freezegun import freeze_time
 
+from version_releaser.api import _parse_changelog
 from version_releaser.api import _find_package_name
 from version_releaser.api import _collect_project_files
 from version_releaser.api import _find_last_username_and_email
@@ -81,7 +82,9 @@ version-releaser (0.0.1) stable; urgency=medium
     )
 
     with freeze_time("2026-03-06"):
-        update_debian_changelog(changelog_path, "1.0.0", "Whatever\nAnything\n  * Something")
+        update_debian_changelog(
+            changelog_path, "1.0.0", "Whatever\nAnything\n  * Something"
+        )
 
     assert (
         changelog_path.read_text().strip()
@@ -110,3 +113,45 @@ def test__collect_project_files():
         Path(dir / "debian/changelog"),
         Path(dir / "pyproject.toml"),
     ]
+
+
+def test__parse_changelog():
+    changelog = """version-releaser (1.0.0) stable; urgency=medium
+
+  * Whatever
+  * Anything
+  * Something
+
+ -- Bystroushaak <bystrousak@kitakitsune.org>  Fri, 06 Mar 2026 00:00:00 +0100"""
+
+    assert _parse_changelog(changelog) == (
+        """Whatever
+Anything
+Something""",
+        "",
+    )
+
+
+def test__parse_changelog():
+    changelog = """
+version-releaser (1.0.0) stable; urgency=medium
+
+  * Whatever
+
+ -- Bystroushaak <bystrousak@kitakitsune.org>  Fri, 06 Mar 2026 00:00:00 +0100
+ 
+version-releaser (1.0.0) stable; urgency=medium
+
+  * Anything
+
+ -- Bystroushaak <bystrousak@kitakitsune.org>  Fri, 06 Mar 2026 00:00:00 +0100
+"""
+
+    assert _parse_changelog(changelog) == (
+        """Whatever""",
+        """version-releaser (1.0.0) stable; urgency=medium
+
+  * Anything
+
+ -- Bystroushaak <bystrousak@kitakitsune.org>  Fri, 06 Mar 2026 00:00:00 +0100""",
+    )
