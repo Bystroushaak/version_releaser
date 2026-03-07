@@ -10,7 +10,7 @@ from textual.containers import HorizontalGroup
 
 class VersionReleaser(App):
     BINDINGS = [
-        ("ctrl+c", "cancel", "Cancel"),
+        Binding("ctrl+c", "cancel", "Cancel", priority=True),
         Binding("ctrl+j", "submit", "Submit (Ctrl+Enter)", priority=True),
         Binding("ctrl+m", "submit", "Submit (Ctrl+Enter)", priority=True),
         Binding("ctrl+enter", "submit", "Submit (Ctrl+Enter)", priority=True),
@@ -24,7 +24,12 @@ class VersionReleaser(App):
 
     def compose(self) -> ComposeResult:
         self.version_input = Input(placeholder="Enter version..", compact=True)
+        if self.version:
+            self.version_input.value = self.version
+
         self.changelog_area = TextArea(compact=True)
+        if self.changelog:
+            self.changelog_area.text = self.changelog
 
         yield HorizontalGroup(Label("Version: "), self.version_input)
         yield self.changelog_area
@@ -49,6 +54,8 @@ class VersionReleaser(App):
         self.exit()
 
     def handle_cancel(self) -> None:
+        self.version = None
+        self.changelog = None
         self.exit()
 
     def action_cancel(self) -> None:

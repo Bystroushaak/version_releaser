@@ -1,17 +1,42 @@
 #! /usr/bin/env python3
+import argparse
 from pathlib import Path
 
 
 from version_releaser.tui import VersionReleaser
 from version_releaser.api import update_project_files
+from version_releaser.api import load_version_and_changelog
 
 
-def main():
+def actual_main(root_dir: Path, edit=False):
     app = VersionReleaser()
+
+    if edit:
+        app.version, app.changelog = load_version_and_changelog(root_dir)
     app.run()
 
     if app.version and app.changelog:
-        update_project_files(Path.cwd(), app.version, app.changelog)
+        update_project_files(root_dir, app.version, app.changelog)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "PATH",
+        nargs="?",
+        default=Path.cwd(),
+        help="""Specify path to update. Default is the directory where this comm\
+                and was launched.""",
+    )
+    parser.add_argument(
+        "-e",
+        "--edit",
+        action="store_true",
+        help="Edit existing version / changelog record."
+    )
+
+    args = parser.parse_args()
+    actual_main(Path(args.PATH), args.edit)
 
 
 if __name__ == "__main__":
