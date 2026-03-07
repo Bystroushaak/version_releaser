@@ -3,7 +3,7 @@ name = "version-releaser"
 description = "Update various release files via simple TUI interface."
 license = "MIT"
 license-files = [ "LICENSE.txt",]
-version = "0.3.0"
+version = "0.3.1"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [ "textual-dev>=1.8.0", "toml>=0.10.2",]
@@ -20,3 +20,6 @@ build-backend = "hatchling.build"
 
 [project.scripts]
 version-releaser = "version_releaser.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = [ "src/version_releaser",]

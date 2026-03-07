@@ -1,10 +1,6 @@
 #!/usr/bin/make -f
 
-export DH_VIRTUALENV_INSTALL_ROOT=/opt/venvs
-export PYBUILD_DISABLE=1
+export PYBUILD_NAME=version-releaser
 
 %:
-	dh $@ --with python-virtualenv
-
-override_dh_virtualenv_auto_install:
-	dh_virtualenv --python python3 --preinstall setuptools --preinstall wheel
+	dh $@ --with python3 --buildsystem=pybuild

@@ -1,13 +1,12 @@
 Source: version-releaser
 Section: python
-Priority: extra
+Priority: optional
 Maintainer: Bystroushaak <bystrousak@kitakitsune.org>
-Build-Depends: debhelper (>= 9), python3, dh-virtualenv (>= 0.8), python3-virtualenv, python3-pip
-X-Python3-Version: >= 3.11
-Standards-Version: 3.9.5
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools, python3-pip, pybuild-plugin-pyproject
+Standards-Version: 4.6.0
 
 Package: version-releaser
 Architecture: all
-Pre-Depends: dpkg (>= 1.16.1), ${misc:Pre-Depends}
-Depends: python3, ${misc:Depends}, python3-toml
+Depends: ${python3:Depends}, ${misc:Depends}, python3-pip, python3-venv, python3-toml
 Description: Update various release files via simple TUI interface.
+ A simple TUI tool for updating version numbers in various project files.
