@@ -1,5 +1,6 @@
 import toml
 import locale
+from typing import Callable
 from typing import Iterator
 from pathlib import Path
 from datetime import datetime as dt
@@ -15,20 +16,23 @@ def update_project_files(root_dir: Path, version: str, new_changelog: str):
             print(f"Updated `{path}` to version {version}.")
 
 
-def load_version_and_changelog(root_dir: Path) -> tuple[str, str]:
+def load_version_and_changelog(root_dir: Path) -> tuple[str, str, Callable|None]:
     version = ""
     added_changelog_item = ""
+    unroll_fn = None
 
     for path in _collect_project_files(root_dir):
         if path.name == "changelog":
             added_changelog_item, prev_items = _parse_changelog(path.read_text())
-            path.write_text(prev_items)
+            def unroll_changelog():
+                path.write_text(prev_items)
+            unroll_fn = unroll_changelog
 
         elif path.name == "pyproject.toml":
             toml_data = toml.load(path.open("r"))
             version = toml_data["project"]["version"]
 
-    return version, added_changelog_item
+    return version, added_changelog_item, unroll_fn
 
 
 def _parse_changelog(changelog: str) -> tuple[str, str]:

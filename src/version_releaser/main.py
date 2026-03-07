@@ -9,13 +9,18 @@ from version_releaser.api import load_version_and_changelog
 
 
 def actual_main(root_dir: Path, edit=False):
-    app = VersionReleaser()
+    unroll_changelog = lambda: 1
 
+    app = VersionReleaser()
     if edit:
-        app.version, app.changelog = load_version_and_changelog(root_dir)
+        app.version, app.changelog, unroll_changelog = load_version_and_changelog(
+            root_dir
+        )
+
     app.run()
 
     if app.version and app.changelog:
+        unroll_changelog()
         update_project_files(root_dir, app.version, app.changelog)
 
 
@@ -32,7 +37,7 @@ def main():
         "-e",
         "--edit",
         action="store_true",
-        help="Edit existing version / changelog record."
+        help="Edit existing version / changelog record.",
     )
 
     args = parser.parse_args()
