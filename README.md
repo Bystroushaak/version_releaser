@@ -8,6 +8,8 @@ Currently supported formats:
 ## Controls
 Tab to go between widgets. `ctrl+c` to cancel / quit. `ctrl+j` to confirm.
 
+![example.gif](example.gif)
+
 ## Build py
 
 [uv](https://docs.astral.sh/uv/) and `pyproject.toml` is used to track dependencies (`uv add dependency`, `uv sync` to create venv), run tests (`uv run pytest`) and test runs (`uv run version-releaser` to run from venv).  
