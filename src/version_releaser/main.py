@@ -9,18 +9,19 @@ from version_releaser.api import load_version_and_changelog
 
 
 def actual_main(root_dir: Path, edit=False):
-    unroll_changelog = lambda: 1
-
     app = VersionReleaser()
+
+    version, changelog, unroll_changelog = load_version_and_changelog(root_dir)
+    app.last_version_was = version
     if edit:
-        app.version, app.changelog, unroll_changelog = load_version_and_changelog(
-            root_dir
-        )
+        app.version = version
+        app.changelog = changelog
 
     app.run()
 
     if app.version and app.changelog:
-        unroll_changelog()
+        if edit:
+            unroll_changelog()
         update_project_files(root_dir, app.version, app.changelog)
 
 

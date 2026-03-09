@@ -6,7 +6,7 @@ Currently supported formats:
 * `pyproject.toml`
 
 ## Controls
-Tap to go between widgets. `ctrl+c` to cancel / quit. `ctrl+j` to confirm.
+Tab to go between widgets. `ctrl+c` to cancel / quit. `ctrl+j` to confirm.
 
 ## Build py
 
